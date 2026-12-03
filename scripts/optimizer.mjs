@@ -120,26 +120,35 @@ export async function setSyncState(key, value) {
 export async function fetchArchivePage(collection, query, page) {
   const { tgToken } = getEnvConfig();
   const targetUrl = `${TG_ARCHIVE}/${collection}/search?q=${encodeURIComponent(query)}&page=${page}`;
-  const res = await fetch(targetUrl, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${tgToken}`,
-      'x-auth-token': tgToken,
-      Origin: 'https://bollywood.eu.org',
-      Referer: 'https://bollywood.eu.org/',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-      Accept: 'application/json',
-    },
-    signal: AbortSignal.timeout(20000),
-  });
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(targetUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${tgToken}`,
+          'x-auth-token': tgToken,
+          Origin: 'https://bollywood.eu.org',
+          Referer: 'https://bollywood.eu.org/',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(25000),
+      });
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    throw new Error(`HashHackers HTTP ${res.status}: ${body.slice(0, 200)}`);
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(`HashHackers HTTP ${res.status}: ${body.slice(0, 200)}`);
+      }
+
+      return await res.json();
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
   }
-
-  return await res.json();
+  throw lastErr;
 }
 
 export function classifyAndOptimize(raw) {

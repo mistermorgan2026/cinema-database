@@ -86,7 +86,7 @@ function normalizeTitle(s) {
     .replace(/&#038;|&amp;/g, '&')
     .toLowerCase()
     .replace(/\b(19\d{2}|20\d{2})\b/g, ' ')
-    .replace(/\b(web-dl|webrip|bluray|hdrip|hdts|camrip|hindi|english|tamil|telugu|dual audio|multi audio|full movie|season\s*\d+|s\d{1,2}|e\d{1,2}|4k|2160p|1080p|720p|480p|x264|x265|hevc|10bit|esubs?|dd5\.1|ddp5\.1)\b/gi, ' ')
+    .replace(/\b(web-dl|webrip|bluray|hdrip|hdts|camrip|hindi|english|tamil|telugu|malayalam|kannada|punjabi|swedish|spanish|korean|japanese|french|german|dual audio|multi audio|multi|full movie|season\s*\d+|s\d{1,2}|e\d{1,2}|4k|2160p|1080p|720p|480p|x264|x265|hevc|av1|10bit|esubs?|dd5\.1|ddp5\.1|sdr|hdr|dv|dolby vision|imax)\b/gi, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -95,6 +95,7 @@ function normalizeTitle(s) {
 function extractCleanDisplayTitle(postTitle) {
   const cleaned = String(postTitle || '')
     .replace(/&#038;|&amp;/g, '&')
+    .replace(/^(?:4K|2160p|1080p|720p)\s+/i, '')
     .replace(/\s*\(?(19\d{2}|20\d{2})\)?.*$/i, '')
     .replace(/\s*\[.*$/i, '')
     .trim();
@@ -189,6 +190,7 @@ async function scrapeWpSite(baseUrl, sourceName, postPattern) {
           while ((lm = lRe.exec(pHtml)) !== null) {
             let href = lm[1];
             if (!/(?:hubdrive|hubcloud|gdflix|mdrive|greenmotors)\./i.test(href)) continue;
+            if (/\.(?:png|jpe?g|webp|gif|svg|ico|css|js)(?:\?|$)/i.test(href) || /wp-content|favicon/i.test(href)) continue;
             if (seenLinks.has(href)) continue;
             seenLinks.add(href);
 

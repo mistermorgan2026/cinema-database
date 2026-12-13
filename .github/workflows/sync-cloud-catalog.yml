@@ -1,0 +1,32 @@
+name: Sync Recent Cloud Catalog (HDHub4u + MoviesDrive + 4kHDHub)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Number of recent pages to scrape per site'
+        required: false
+        default: '3'
+
+jobs:
+  sync-cloud-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Cloud Catalog Sync
+        env:
+          TURSO_CLOUD_URL: ${{ secrets.TURSO_CLOUD_URL }}
+          TURSO_CLOUD_RW_TOKEN: ${{ secrets.TURSO_CLOUD_RW_TOKEN }}
+        run: |
+          PAGES="${{ github.event.inputs.pages || '3' }}"
+          node scripts/syncRecentCloudCatalog.cjs --pages="$PAGES"
+

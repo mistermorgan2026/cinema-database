@@ -1,0 +1,25 @@
+name: Daily TMDB Catalog Sync
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-tmdb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync daily TMDB trending, popular & logos to Turso
+        env:
+          TURSO_TMDB_URL: ${{ secrets.TURSO_TMDB_URL }}
+          TURSO_TMDB_RW_TOKEN: ${{ secrets.TURSO_TMDB_RW_TOKEN }}
+        run: node scripts/buildTmdbCatalog.cjs --sync-turso
+
